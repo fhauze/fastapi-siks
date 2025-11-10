@@ -1,5 +1,6 @@
 from db.Connection import Connection
 from models.User import User, UserCreate
+from services.auth import get_password_hash
 def users():
     db = Connection()
     cursor = db.cursor()
@@ -54,8 +55,9 @@ def insert_user(user: UserCreate):
             VALUES (%s, %s, %s, %s)
             RETURNING id, full_name, email, username
             """,
-            (user.full_name, user.email, user.username, user.password)
+            (user.full_name, user.email, user.username, get_password_hash(user.password))
         )
+        
         new_user = cursor.fetchone() 
         db.commit()
 

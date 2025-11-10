@@ -13,7 +13,7 @@ async def get_current_user(token:str = Depends(oauth_scheme)):
     
     payload = decode_token(token)
     
-    if payload in None:
+    if payload is None:
         raise credentials_exception
     username:str = payload.get("sub")
     if username is None:

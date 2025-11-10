@@ -4,7 +4,7 @@ from pydantic import EmailStr, ValidationError
 from models.User import User, UserCreate
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi import Depends, HTTPException, status
-from services.auth import create_access_token, verify_password
+from services.auth import create_access_token, verify_password, get_password_hash
 from settings.dependencies import get_current_user
 from operations.User import user_by_username
 
@@ -12,13 +12,6 @@ route = APIRouter()
 
 @route.post('/auth/token')
 async def login_token(form_data: OAuth2PasswordRequestForm = Depends()):
-    # if form_data.username != 'test' or form_data.password != 'test':
-    #     raise HTTPException(
-    #         status_code=status.HTTP_401_UNAUTHORIZED,
-    #         detail="Incorrect username or password",
-    #         headers={"WWW-Authenticate": "Bearer"},
-    #     )
-    
     if form_data.username is None or form_data.password is None:
          raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -27,7 +20,6 @@ async def login_token(form_data: OAuth2PasswordRequestForm = Depends()):
         )
     
     user = user_by_username(form_data.username)
-    print(user)
     if not user or not verify_password(form_data.password, user.password):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
